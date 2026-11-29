@@ -393,7 +393,7 @@ function renderPartida(animar = false) {
 
   if (!P) {
     placar.className = 'placar vazio';
-    placar.innerHTML = '<strong>Pronto para o jogo?</strong>Marque quem está presente lá embaixo e clique em <b>Sortear times</b>.';
+    placar.innerHTML = '<strong>5x5?</strong>Marque quem está presente lá embaixo e clique em <b>Sortear times</b>.';
     times.classList.add('oculto');
   } else {
     const A = P.timeA.map(byId), B = P.timeB.map(byId);
