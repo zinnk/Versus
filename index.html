@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balanceador de Times</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <div class="logo">VS</div>
+      <h1>Balanceador <span>de Times</span></h1>
+    </div>
+    <nav class="abas">
+      <button class="aba ativa" data-aba="partida">Partida</button>
+      <button class="aba" data-aba="editor">Editar jogadores</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ===================== PARTIDA ===================== -->
+    <section id="view-partida" class="view ativa">
+      <div class="barra">
+        <div class="barra-info" id="resumo"></div>
+        <div class="barra-acoes">
+          <label class="variedade" title="0 = só a divisão mais exata. Quanto maior, mais combinações diferentes entram no sorteio (com diferença de pontos um pouco maior).">
+            Variedade
+            <input type="range" id="tolerancia" min="0" max="3" step="1">
+            <b id="tolValor"></b>
+          </label>
+          <button class="btn ghost" id="btnRebalancear" title="Redistribui quem já está em campo, sem mexer nos reservas">Rebalancear</button>
+          <button class="btn primario" id="btnSortear">Sortear times</button>
+        </div>
+      </div>
+
+      <div class="placar" id="placar"></div>
+
+      <div class="times" id="times">
+        <div class="time time-a" id="timeA"></div>
+        <div class="time time-b" id="timeB"></div>
+      </div>
+
+      <section class="bloco">
+        <h2>Reservas <small>entram sozinhos quando alguém sai, mantendo o equilíbrio</small></h2>
+        <div id="reservas" class="reservas"></div>
+      </section>
+
+      <section class="bloco">
+        <h2>Presença <small>clique para marcar quem está ou não está jogando hoje</small></h2>
+        <div id="presenca" class="presenca"></div>
+      </section>
+    </section>
+
+    <!-- ===================== EDITOR ===================== -->
+    <section id="view-editor" class="view">
+      <div class="barra">
+        <div class="barra-info">
+          <label class="campo-inline">Jogadores por time
+            <input type="number" id="tamanhoTime" min="1" max="15">
+          </label>
+        </div>
+        <div class="barra-acoes">
+          <button class="btn ghost" id="btnRestaurar">Restaurar do repositório</button>
+          <label class="btn ghost">Importar JSON
+            <input type="file" id="inputArquivo" accept=".json,application/json" hidden>
+          </label>
+          <button class="btn primario" id="btnBaixar">Baixar jogadores.json</button>
+        </div>
+      </div>
+
+      <section class="bloco">
+        <div class="bloco-topo">
+          <h2>Jogadores <small>ranking: quanto maior, melhor o jogador</small></h2>
+          <button class="btn" id="btnAdicionar">+ Adicionar jogador</button>
+        </div>
+        <div class="tabela" id="tabela"></div>
+        <datalist id="listaPosicoes"></datalist>
+      </section>
+
+      <section class="bloco">
+        <div class="bloco-topo">
+          <h2>JSON bruto <small>edite direto e clique em aplicar</small></h2>
+          <button class="btn" id="btnAplicarJson">Aplicar JSON</button>
+        </div>
+        <textarea id="jsonBruto" spellcheck="false"></textarea>
+        <p class="dica">
+          As edições ficam salvas neste navegador. Para que todo mundo veja a lista nova,
+          clique em <b>Baixar jogadores.json</b> e substitua o arquivo no repositório do GitHub.
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

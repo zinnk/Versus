@@ -1,0 +1,77 @@
+{
+  "tamanhoTime": 5,
+  "jogadores": [
+    {
+      "nome": "Zinnk",
+      "ranking": 10,
+      "posicao": "",
+      "foto": "https://i.imgur.com/7aHiaoK.png"
+    },
+    {
+      "nome": "Lelute",
+      "ranking": 10,
+      "posicao": "",
+      "foto": "https://i.imgur.com/5fRB3HG.png"
+    },
+    {
+      "nome": "Shine",
+      "ranking": 10,
+      "posicao": "",
+      "foto": "https://i.imgur.com/YlGzGRe.png"
+    },
+    {
+      "nome": "Ervilha",
+      "ranking": 10,
+      "posicao": "",
+      "foto": "https://i.imgur.com/CRq4xpb.png"
+    },
+    {
+      "nome": "LuckyKoun",
+      "ranking": 10,
+      "posicao": "",
+      "foto": "https://i.imgur.com/B57KxRR.png"
+    },
+    {
+      "nome": "Zuza",
+      "ranking": 2,
+      "posicao": "",
+      "foto": "https://i.imgur.com/oPExImO.png"
+    },
+    {
+      "nome": "GW",
+      "ranking": 7,
+      "posicao": "",
+      "foto": "https://i.imgur.com/6i01cRV.png"
+    },
+    {
+      "nome": "Dot",
+      "ranking": 5,
+      "posicao": "",
+      "foto": "https://i.imgur.com/UOKvLBH.png"
+    },
+    {
+      "nome": "Lira",
+      "ranking": 5,
+      "posicao": "",
+      "foto": ""
+    },
+    {
+      "nome": "Fentski",
+      "ranking": 5,
+      "posicao": "",
+      "foto": "https://i.imgur.com/9g00xj3.png"
+    },
+    {
+      "nome": "Spudd",
+      "ranking": 3,
+      "posicao": "",
+      "foto": "https://i.imgur.com/W6eFLtG.png"
+    },
+    {
+      "nome": "Humphrey",
+      "ranking": 2,
+      "posicao": "",
+      "foto": "https://i.imgur.com/r9RuEb5.png"
+    }
+  ]
+}
