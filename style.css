@@ -95,6 +95,21 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
 .variedade { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--sub); }
 .variedade input { accent-color: #818cf8; width: 90px; }
 .variedade b { color: var(--txt); width: 10px; }
+.ajuda {
+  width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--borda);
+  background: var(--card2); color: var(--sub); font-size: 13px; font-weight: 700; cursor: pointer;
+  margin-left: -4px;
+}
+.ajuda:hover { color: var(--txt); border-color: var(--sub); }
+.ajuda-texto {
+  margin: auto; max-width: min(380px, calc(100vw - 32px)); padding: 16px 18px;
+  background: var(--card); color: var(--txt); border: 1px solid var(--borda); border-radius: 12px;
+  font-size: 14px; line-height: 1.5; box-shadow: 0 12px 30px rgba(0,0,0,.5);
+}
+.ajuda-texto strong { display: block; font-size: 15px; margin-bottom: 6px; }
+.ajuda-texto ul { margin: 8px 0 8px 18px; }
+.ajuda-texto p:last-child { color: var(--sub); }
+.ajuda-texto::backdrop { background: rgba(0,0,0,.35); }
 
 /* ---------- placar ---------- */
 .placar {

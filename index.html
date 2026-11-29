@@ -30,11 +30,22 @@
       <div class="barra">
         <div class="barra-info" id="resumo"></div>
         <div class="barra-acoes">
-          <label class="variedade" title="0 = só a divisão mais exata. Quanto maior, mais combinações diferentes entram no sorteio (com diferença de pontos um pouco maior).">
+          <label class="variedade" title="É a diferença de pontos que o sorteio aceita entre os times. Quanto menor, mais justo. Quanto maior, mais desequilibrados os times podem ficar na soma dos pontos, mas eles mudam mais a cada sorteio.">
             Variedade
             <input type="range" id="tolerancia" min="0" max="3" step="1">
             <b id="tolValor"></b>
           </label>
+          <button class="ajuda" popovertarget="ajudaVariedade" aria-label="O que é Variedade?">?</button>
+          <div id="ajudaVariedade" class="ajuda-texto" popover>
+            <strong>Variedade</strong>
+            <p>É a diferença de pontos que o sorteio aceita entre os times. Quanto menor, mais justo. Quanto maior, mais desequilibrados os times podem ficar na soma dos pontos, mas eles mudam mais a cada sorteio.</p>
+            <ul>
+              <li><b>0</b>: só as divisões mais equilibradas. Os times tendem a se repetir.</li>
+              <li><b>1</b>: aceita divisões até cerca de 1 ponto piores (padrão).</li>
+              <li><b>3</b>: times bem diferentes a cada sorteio, com até cerca de 3 pontos de diferença a mais.</li>
+            </ul>
+            <p>Vale para Sortear e Rebalancear. Quando alguém sai, a substituição sempre usa a opção mais justa.</p>
+          </div>
           <button class="btn ghost" id="btnRebalancear" title="Redistribui quem já está em campo, sem mexer nos reservas">Rebalancear</button>
           <button class="btn perigo" id="btnLimpar">Limpar times</button>
           <button class="btn primario" id="btnSortear">Sortear times</button>
