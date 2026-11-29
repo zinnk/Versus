@@ -425,7 +425,7 @@ function renderPartida(animar = false) {
   document.getElementById('presenca').innerHTML = [...state.jogadores]
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
     .map(j => `<button class="chip ${j.disponivel ? 'on' : 'off'}" data-presenca="${j.id}" aria-pressed="${j.disponivel}" title="${j.disponivel ? 'Presente: clique para marcar ausente' : 'Ausente: clique para marcar presente'}">
-        ${avatar(j, 'mini')}<span>${esc(j.nome)}</span><b>${j.ranking}</b></button>`).join('')
+        ${avatar(j)}<span>${esc(j.nome)}</span><b class="rank ${classeRank(j.ranking)}">${j.ranking}</b></button>`).join('')
     || '<p class="vazio">Nenhum jogador cadastrado. Vá em "Editar jogadores".</p>';
 }
 
@@ -499,6 +499,13 @@ function ligarEventos() {
 
   document.getElementById('btnSortear').addEventListener('click', sortear);
   document.getElementById('btnRebalancear').addEventListener('click', rebalancear);
+  document.getElementById('btnLimpar').addEventListener('click', () => {
+    if (!state.partida) return toast('Não há times para limpar.', 'aviso');
+    if (!confirm('Limpar os dois times e os reservas?')) return;
+    state.partida = null;
+    salvar(); renderPartida();
+    toast('Times e reservas limpos.');
+  });
   document.getElementById('tolerancia').addEventListener('input', e => {
     state.config.tolerancia = Number(e.target.value);
     document.getElementById('tolValor').textContent = e.target.value;
