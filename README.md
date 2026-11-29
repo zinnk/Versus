@@ -12,7 +12,10 @@ Site estático (HTML + CSS + JS) para sortear times equilibrados pelo ranking do
 {
   "tamanhoTime": 5,
   "jogadores": [
-    { "nome": "Rafael Souza", "ranking": 9, "posicao": "Pivô", "foto": "https://link-da-foto.jpg" }
+    { "nome": "Zinnk",
+      "ranking": 10,
+      "posicao": "",
+      "foto": "https://i.imgur.com/7aHiaoK.png" }
   ]
 }
 ```

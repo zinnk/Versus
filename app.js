@@ -51,6 +51,8 @@ const soma = time => time.reduce((t, p) => t + p.ranking, 0);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byId = id => state.jogadores.find(j => j.id === id);
 const iniciais = nome => nome.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || '?';
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const fmtMedia = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const assinatura = txt => { let h = 0; for (let i = 0; i < txt.length; i++) h = (h * 31 + txt.charCodeAt(i)) | 0; return String(h); };
 
 /* ---------------- dados ---------------- */
@@ -266,7 +268,7 @@ function sortear() {
   const [A, B] = Math.random() < 0.5 ? [op.A, op.B] : [op.B, op.A];
   state.partida = { timeA: A.map(p => p.id), timeB: B.map(p => p.id), reservas: reservas.map(p => p.id) };
   state.ultimaReserva = reservas.map(p => p.id);
-  salvar(); renderPartida();
+  salvar(); renderPartida(true);
 
   const dif = Math.abs(soma(A) - soma(B));
   let msg = `Times sorteados! Diferença de <b>${dif}</b> ponto${dif === 1 ? '' : 's'}.`;
@@ -282,8 +284,9 @@ function rebalancear() {
   const op = sortearItem(divisoesEquilibradas(jogs, state.config.tolerancia));
   P.timeA = op.A.map(p => p.id);
   P.timeB = op.B.map(p => p.id);
-  salvar(); renderPartida();
-  toast(`Times rebalanceados. Diferença de <b>${Math.abs(soma(op.A) - soma(op.B))}</b> ponto(s).`);
+  salvar(); renderPartida(true);
+  const dif = Math.abs(soma(op.A) - soma(op.B));
+  toast(`Times rebalanceados. Diferença de <b>${dif}</b> ponto${dif === 1 ? '' : 's'}.`);
 }
 
 // Jogador saiu do jogo: vira "ausente" e o melhor reserva entra
@@ -357,7 +360,7 @@ function classeRank(r) {
 function renderTime(el, ids, letra) {
   const jogs = ids.map(byId).filter(Boolean).sort((a, b) => b.ranking - a.ranking);
   const total = soma(jogs);
-  const media = jogs.length ? (total / jogs.length).toFixed(1) : '0.0';
+  const media = fmtMedia.format(jogs.length ? total / jogs.length : 0);
   el.innerHTML = `
     <div class="time-topo">
       <div><span class="time-tag">${NOMES_TIME[letra]}</span><h3>${jogs.length} jogador${jogs.length === 1 ? '' : 'es'}</h3></div>
@@ -369,18 +372,19 @@ function renderTime(el, ids, letra) {
           ${avatar(p)}
           <div class="info"><strong>${esc(p.nome)}</strong><span class="pos">${esc(p.posicao || '—')}</span></div>
           <span class="rank ${classeRank(p.ranking)}" title="Ranking">${p.ranking}</span>
-          <button class="btn-sair" data-sair="${p.id}" title="Jogador saiu: entra o melhor reserva">Saiu</button>
+          <button class="btn-sair" data-sair="${p.id}" title="Jogador saiu: entra o melhor reserva" aria-label="${esc(p.nome)} saiu">Saiu</button>
         </li>`).join('') || '<li class="vazio">Sem jogadores</li>'}
     </ul>`;
 }
 
-function renderPartida() {
+// animar = true só quando os times mudam de verdade (sorteio/rebalanceio), para não repetir a animação a cada clique
+function renderPartida(animar = false) {
   const P = state.partida;
   const disp = state.jogadores.filter(j => j.disponivel).length;
   const tam = state.config.tamanhoTime;
 
   document.getElementById('resumo').innerHTML =
-    `<b>${disp}</b> presentes de ${state.jogadores.length} · partida <b>${tam}x${tam}</b> · ${Math.max(0, disp - tam * 2)} reserva(s)`;
+    `<b>${disp}</b> presentes de ${state.jogadores.length} · partida <b>${tam}x${tam}</b> · ${plural(Math.max(0, disp - tam * 2), 'reserva', 'reservas')}`;
   document.getElementById('tolerancia').value = state.config.tolerancia;
   document.getElementById('tolValor').textContent = state.config.tolerancia;
 
@@ -405,6 +409,7 @@ function renderPartida() {
       <div class="balanca"><div class="barra-eq"><i style="width:${pct}%"></i></div><span class="eq-label ${cls}">${label}</span></div>
       <div class="placar-num b">${sB}<small>${NOMES_TIME.B}</small></div>`;
     times.classList.remove('oculto');
+    times.classList.toggle('animar', animar);
     renderTime(document.getElementById('timeA'), P.timeA, 'A');
     renderTime(document.getElementById('timeB'), P.timeB, 'B');
   }
@@ -419,7 +424,7 @@ function renderPartida() {
   // presença
   document.getElementById('presenca').innerHTML = [...state.jogadores]
     .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-    .map(j => `<button class="chip ${j.disponivel ? 'on' : 'off'}" data-presenca="${j.id}" title="${j.disponivel ? 'Presente: clique para marcar ausente' : 'Ausente: clique para marcar presente'}">
+    .map(j => `<button class="chip ${j.disponivel ? 'on' : 'off'}" data-presenca="${j.id}" aria-pressed="${j.disponivel}" title="${j.disponivel ? 'Presente: clique para marcar ausente' : 'Ausente: clique para marcar presente'}">
         ${avatar(j, 'mini')}<span>${esc(j.nome)}</span><b>${j.ranking}</b></button>`).join('')
     || '<p class="vazio">Nenhum jogador cadastrado. Vá em "Editar jogadores".</p>';
 }
@@ -435,11 +440,11 @@ function renderEditor() {
     ${state.jogadores.map(j => `
       <div class="linha" data-id="${j.id}">
         ${avatar(j)}
-        <input data-campo="nome" value="${esc(j.nome)}" placeholder="Nome">
-        <input data-campo="ranking" type="number" step="1" value="${j.ranking}">
-        <input data-campo="posicao" list="listaPosicoes" value="${esc(j.posicao)}" placeholder="Posição">
-        <input data-campo="foto" value="${esc(j.foto)}" placeholder="https://link-da-foto.jpg">
-        <button class="btn-del" data-remover="${j.id}">Remover</button>
+        <input data-campo="nome" value="${esc(j.nome)}" placeholder="Ex.: João Silva…" aria-label="Nome" autocomplete="off">
+        <input data-campo="ranking" type="number" step="1" inputmode="numeric" value="${j.ranking}" aria-label="Ranking de ${esc(j.nome)}">
+        <input data-campo="posicao" list="listaPosicoes" value="${esc(j.posicao)}" placeholder="Ex.: Ala…" aria-label="Posição de ${esc(j.nome)}" autocomplete="off">
+        <input data-campo="foto" type="url" value="${esc(j.foto)}" placeholder="Ex.: https://site.com/foto.jpg…" aria-label="Link da foto de ${esc(j.nome)}" autocomplete="off" spellcheck="false">
+        <button class="btn-del" data-remover="${j.id}" aria-label="Remover ${esc(j.nome)}">Remover</button>
       </div>`).join('')}`;
   atualizarJsonBruto();
 }
@@ -449,18 +454,30 @@ function atualizarJsonBruto() {
   if (document.activeElement !== ta) ta.value = JSON.stringify(exportarObjeto(), null, 2);
 }
 
-function toast(html, tipo = '') {
+// fixo = true: não some sozinho (toasts com botão de ação); quem chama usa el.fechar()
+function toast(html, tipo = '', fixo = false) {
   const el = document.createElement('div');
   el.className = `toast ${tipo}`;
   el.innerHTML = html;
   document.getElementById('toasts').appendChild(el);
-  setTimeout(() => { el.classList.add('saindo'); setTimeout(() => el.remove(), 300); }, 5000);
+  el.fechar = () => { el.classList.add('saindo'); setTimeout(() => el.remove(), 300); };
+  if (fixo) return el;
+  let timer = setTimeout(el.fechar, 5000);
+  el.addEventListener('mouseenter', () => clearTimeout(timer));
+  el.addEventListener('mouseleave', () => { timer = setTimeout(el.fechar, 2000); });
   return el;
 }
 
+const confirmaPerderPartida = () => !state.partida || confirm('Isso apaga a partida em andamento. Continuar?');
+
 /* ---------------- eventos ---------------- */
 function trocarAba(aba) {
-  document.querySelectorAll('.aba').forEach(b => b.classList.toggle('ativa', b.dataset.aba === aba));
+  document.querySelectorAll('.aba').forEach(b => {
+    const ativa = b.dataset.aba === aba;
+    b.classList.toggle('ativa', ativa);
+    ativa ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+  });
+  history.replaceState(null, '', `#${aba}`);
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('ativa', v.id === `view-${aba}`));
   aba === 'editor' ? renderEditor() : renderPartida();
 }
@@ -495,8 +512,14 @@ function ligarEventos() {
     const j = linha && byId(linha.dataset.id);
     if (!campo || !j) return;
     j[campo] = campo === 'ranking' ? (Number(e.target.value) || 0) : e.target.value;
-    if (campo === 'foto' || campo === 'nome') linha.querySelector('.avatar').outerHTML = avatar(j);
     salvar(); atualizarJsonBruto();
+  });
+  // avatar só é refeito ao sair do campo, para não baixar a foto a cada tecla
+  document.getElementById('tabela').addEventListener('change', e => {
+    const campo = e.target.dataset.campo;
+    const linha = e.target.closest('.linha');
+    const j = linha && byId(linha.dataset.id);
+    if (j && (campo === 'foto' || campo === 'nome')) linha.querySelector('.avatar').outerHTML = avatar(j);
   });
 
   document.getElementById('tamanhoTime').addEventListener('change', e => {
@@ -514,6 +537,7 @@ function ligarEventos() {
   });
 
   document.getElementById('btnAplicarJson').addEventListener('click', () => {
+    if (!confirmaPerderPartida()) return;
     try {
       carregarDeObjeto(JSON.parse(document.getElementById('jsonBruto').value));
       salvar(); renderEditor();
@@ -533,9 +557,11 @@ function ligarEventos() {
     toast('Arquivo baixado. Substitua o <b>jogadores.json</b> no repositório para publicar a lista.');
   });
 
+  document.getElementById('btnImportar').addEventListener('click', () => document.getElementById('inputArquivo').click());
   document.getElementById('inputArquivo').addEventListener('change', e => {
     const arq = e.target.files[0];
     if (!arq) return;
+    if (!confirmaPerderPartida()) { e.target.value = ''; return; }
     const leitor = new FileReader();
     leitor.onload = () => {
       try {
@@ -556,7 +582,7 @@ function ligarEventos() {
       state.assinaturaRepo = sig;
       salvar(); renderEditor();
       toast('Lista restaurada a partir do repositório.');
-    } catch (err) { toast('Não consegui ler o jogadores.json do repositório.', 'erro'); }
+    } catch (err) { toast('Não consegui ler o <b>jogadores.json</b> do repositório. Abra o site pelo GitHub Pages (ou um servidor local) e tente de novo.', 'erro'); }
   });
 }
 
@@ -579,14 +605,16 @@ async function iniciar() {
     // avisa se o arquivo do repositório mudou desde a última vez
     lerRepositorio().then(({ sig }) => {
       if (state.assinaturaRepo && sig !== state.assinaturaRepo) {
-        const t = toast('O <b>jogadores.json</b> do repositório foi atualizado.<br><button class="btn">Carregar lista nova</button>', 'aviso');
-        t.querySelector('button').onclick = () => document.getElementById('btnRestaurar').click();
+        const t = toast('O <b>jogadores.json</b> do repositório foi atualizado.<div class="toast-acoes"><button class="btn" data-acao="carregar">Carregar lista nova</button><button class="btn ghost" data-acao="fechar">Fechar</button></div>', 'aviso', true);
+        t.querySelector('[data-acao=carregar]').onclick = () => { t.fechar(); document.getElementById('btnRestaurar').click(); };
+        t.querySelector('[data-acao=fechar]').onclick = t.fechar;
       } else if (!state.assinaturaRepo) {
         state.assinaturaRepo = sig; salvar();
       }
     }).catch(() => {});
   }
   renderPartida();
+  if (location.hash === '#editor') trocarAba('editor');
 }
 
 if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', iniciar);

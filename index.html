@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0f1e">
   <title>Balanceador de Times</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -10,18 +12,19 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
   <header class="topo">
     <div class="marca">
       <div class="logo">VS</div>
       <h1>Balanceador <span>de Times</span></h1>
     </div>
     <nav class="abas">
-      <button class="aba ativa" data-aba="partida">Partida</button>
+      <button class="aba ativa" data-aba="partida" aria-current="true">Partida</button>
       <button class="aba" data-aba="editor">Editar jogadores</button>
     </nav>
   </header>
 
-  <main>
+  <main id="conteudo" tabindex="-1">
     <!-- ===================== PARTIDA ===================== -->
     <section id="view-partida" class="view ativa">
       <div class="barra">
@@ -65,9 +68,8 @@
         </div>
         <div class="barra-acoes">
           <button class="btn ghost" id="btnRestaurar">Restaurar do repositório</button>
-          <label class="btn ghost">Importar JSON
-            <input type="file" id="inputArquivo" accept=".json,application/json" hidden>
-          </label>
+          <button class="btn ghost" id="btnImportar">Importar JSON</button>
+          <input type="file" id="inputArquivo" accept=".json,application/json" hidden>
           <button class="btn primario" id="btnBaixar">Baixar jogadores.json</button>
         </div>
       </div>
@@ -86,7 +88,7 @@
           <h2>JSON bruto <small>edite direto e clique em aplicar</small></h2>
           <button class="btn" id="btnAplicarJson">Aplicar JSON</button>
         </div>
-        <textarea id="jsonBruto" spellcheck="false"></textarea>
+        <textarea id="jsonBruto" spellcheck="false" aria-label="JSON dos jogadores"></textarea>
         <p class="dica">
           As edições ficam salvas neste navegador. Para que todo mundo veja a lista nova,
           clique em <b>Baixar jogadores.json</b> e substitua o arquivo no repositório do GitHub.
@@ -95,7 +97,7 @@
     </section>
   </main>
 
-  <div id="toasts" class="toasts"></div>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
   <script src="app.js"></script>
 </body>
 </html>

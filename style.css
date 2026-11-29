@@ -13,9 +13,19 @@
   --amarelo: #eab308;
   --verm: #ef4444;
   --raio: 16px;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-padding-top: 90px; }
+
+:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+
+.pular {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--card2); color: var(--txt); padding: 10px 16px; border-radius: 10px;
+}
+.pular:focus { top: 12px; }
 
 body {
   font-family: Inter, system-ui, sans-serif;
@@ -96,6 +106,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
 }
 .placar.vazio { display: block; text-align: center; color: var(--sub); padding: 40px 20px; }
 .placar.vazio strong { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 34px; color: var(--txt); font-weight: 400; letter-spacing: 1px; }
+.placar-num, .rank, .time-total b, .chip b { font-variant-numeric: tabular-nums; }
 .placar-num { font-family: 'Bebas Neue', sans-serif; font-size: 52px; line-height: 1; }
 .placar-num small { display: block; font-family: Inter, sans-serif; font-size: 12px; color: var(--sub); letter-spacing: 0; }
 .placar-num.a { color: var(--azul2); }
@@ -131,8 +142,8 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
 .jogador {
   display: flex; align-items: center; gap: 12px;
   background: var(--card2); border: 1px solid transparent; border-radius: 12px; padding: 8px 10px;
-  animation: entrar .35s ease both;
 }
+.animar .jogador { animation: entrar .35s ease both; }
 .jogador:hover { border-color: var(--borda); }
 @keyframes entrar { from { opacity: 0; transform: translateX(-8px); } }
 .jogador .info { flex: 1; min-width: 0; }
@@ -193,15 +204,16 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
 }
 .chip b { font-size: 12px; color: var(--sub); }
 .chip.on { border-color: rgba(34,197,94,.55); }
-.chip.off { opacity: .4; }
+.chip.off { color: var(--sub); border-style: dashed; background: transparent; }
+.chip.off .avatar { opacity: .4; }
 .chip.off span { text-decoration: line-through; }
 
 /* ---------- editor ---------- */
 .campo-inline { display: flex; align-items: center; gap: 10px; color: var(--sub); }
 .campo-inline input { width: 70px; }
 
-input[type=text], input[type=number], input:not([type]), textarea {
-  background: #0d1428; border: 1px solid var(--borda); border-radius: 10px; padding: 9px 11px; outline: none;
+input[type=text], input[type=number], input[type=url], input:not([type]), textarea {
+  background: #0d1428; border: 1px solid var(--borda); border-radius: 10px; padding: 9px 11px;
   transition: border-color .2s;
 }
 input:focus, textarea:focus { border-color: #6366f1; }
@@ -237,8 +249,13 @@ textarea#jsonBruto {
 .toast.aviso { border-left-color: var(--amarelo); }
 .toast.erro { border-left-color: var(--verm); }
 .toast button { margin-top: 8px; }
-.toast.saindo { opacity: 0; transform: translateY(8px); transition: .3s; }
+.toast.saindo { opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+.toast-acoes { display: flex; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 /* ---------- responsivo ---------- */
 @media (max-width: 820px) {
