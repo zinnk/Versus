@@ -54,7 +54,15 @@
       </section>
 
       <section class="bloco">
-        <h2>Presença <small class="destaque">clique para marcar quem está ou não está jogando hoje</small></h2>
+        <div class="bloco-topo">
+          <h2>Presença <small class="destaque">clique para marcar quem está ou não está jogando hoje</small></h2>
+          <label class="campo-inline">Ordenar por
+            <select id="ordemPresenca">
+              <option value="nome">Nome</option>
+              <option value="ranking">Ranking</option>
+            </select>
+          </label>
+        </div>
         <div id="presenca" class="presenca"></div>
       </section>
     </section>

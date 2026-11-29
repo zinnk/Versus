@@ -211,11 +211,12 @@ main { max-width: 1180px; margin: 0 auto; padding: 24px 20px 60px; }
 .campo-inline { display: flex; align-items: center; gap: 10px; color: var(--sub); }
 .campo-inline input { width: 70px; }
 
-input[type=text], input[type=number], input[type=url], input:not([type]), textarea {
+select { font: inherit; color: var(--txt); cursor: pointer; }
+input[type=text], input[type=number], input[type=url], input:not([type]), textarea, select {
   background: #0d1428; border: 1px solid var(--borda); border-radius: 10px; padding: 9px 11px;
   transition: border-color .2s;
 }
-input:focus, textarea:focus { border-color: #6366f1; }
+input:focus, textarea:focus, select:focus { border-color: #6366f1; }
 
 .tabela { display: flex; flex-direction: column; gap: 8px; }
 .linha {

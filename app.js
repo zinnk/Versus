@@ -29,7 +29,7 @@ const EXEMPLO = {
 };
 
 const state = {
-  config: { tamanhoTime: 5, tolerancia: 1 },
+  config: { tamanhoTime: 5, tolerancia: 1, ordemPresenca: 'nome' },
   jogadores: [],          // { id, nome, ranking, posicao, foto, disponivel }
   partida: null,          // { timeA: [ids], timeB: [ids], reservas: [ids] }
   ultimaReserva: [],      // quem ficou de fora no último sorteio (tem prioridade no próximo)
@@ -422,8 +422,11 @@ function renderPartida(animar = false) {
     : `<p class="vazio">${P ? 'Nenhum reserva no momento.' : 'Os reservas aparecem aqui depois do sorteio.'}</p>`;
 
   // presença
+  const porNome = (a, b) => a.nome.localeCompare(b.nome, 'pt-BR');
+  const porRanking = (a, b) => b.ranking - a.ranking || porNome(a, b);
+  document.getElementById('ordemPresenca').value = state.config.ordemPresenca;
   document.getElementById('presenca').innerHTML = [...state.jogadores]
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+    .sort(state.config.ordemPresenca === 'ranking' ? porRanking : porNome)
     .map(j => `<button class="chip ${j.disponivel ? 'on' : 'off'}" data-presenca="${j.id}" aria-pressed="${j.disponivel}" title="${j.disponivel ? 'Presente: clique para marcar ausente' : 'Ausente: clique para marcar presente'}">
         ${avatar(j)}<span>${esc(j.nome)}</span><b class="rank ${classeRank(j.ranking)}">${j.ranking}</b></button>`).join('')
     || '<p class="vazio">Nenhum jogador cadastrado. Vá em "Editar jogadores".</p>';
@@ -499,6 +502,10 @@ function ligarEventos() {
 
   document.getElementById('btnSortear').addEventListener('click', sortear);
   document.getElementById('btnRebalancear').addEventListener('click', rebalancear);
+  document.getElementById('ordemPresenca').addEventListener('change', e => {
+    state.config.ordemPresenca = e.target.value;
+    salvar(); renderPartida();
+  });
   document.getElementById('btnLimpar').addEventListener('click', () => {
     if (!state.partida) return toast('Não há times para limpar.', 'aviso');
     if (!confirm('Limpar os dois times e os reservas?')) return;
